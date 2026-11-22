@@ -16,11 +16,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import com.example.myapplicationvkeducation.domain.usecase.GetSimilarAppsUseCase
 
 @HiltViewModel
 class AppDetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val repository: AppsRepository
+    private val repository: AppsRepository,
+    private val getSimilarAppsUseCase: GetSimilarAppsUseCase
 ) : ViewModel() {
     private val appId = savedStateHandle.toRoute<AppDetailsDestination>().appId
     private val _uiState = MutableStateFlow(AppDetailsUiState(isLoading = true))
@@ -111,7 +113,10 @@ class AppDetailsViewModel @Inject constructor(
                 val apps = repository.getApps()
                 _uiState.update { state ->
                     state.copy(
-                        similarApps = apps.filter { it.id != appId },
+                        similarApps = getSimilarAppsUseCase.execute(
+                            apps = apps,
+                            currentAppId = appId
+                        ),
                         showcaseApps = apps,
                         isRecommendationsLoading = false
                     )

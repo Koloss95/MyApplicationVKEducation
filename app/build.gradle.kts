@@ -69,4 +69,5 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation("io.mockk:mockk-jvm:1.14.6")
 }
