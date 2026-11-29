@@ -47,6 +47,14 @@ fun AppDetailsScreen(
         topBar = {
             AppDetailsToolbar(
                 onBackClick = onBackClick,
+                isFavorite = uiState.isFavorite,
+                onFavoriteClick = viewModel::onFavoriteClick,
+                favoriteEnabled = app != null &&
+                        !uiState.isLoading &&
+                        errorMessage == null &&
+                        !uiState.isFavoriteLoading &&
+                        !uiState.isFavoriteSaving &&
+                        uiState.favoriteErrorMessage == null,
                 onShareClick = {
                     app?.let { selectedApp ->
                         val shareIntent = Intent(Intent.ACTION_SEND).apply {
@@ -84,6 +92,14 @@ fun AppDetailsScreen(
                 app == null -> Text("Приложение не найдено")
                 else -> {
                     AppDetailsHeader(app = app)
+
+                    uiState.favoriteErrorMessage?.let { message ->
+                        Text(text = message)
+                    }
+
+                    uiState.favoriteSaveErrorMessage?.let { message ->
+                        Text(text = message)
+                    }
 
                     InstallButton(
                         installState = uiState.installState,

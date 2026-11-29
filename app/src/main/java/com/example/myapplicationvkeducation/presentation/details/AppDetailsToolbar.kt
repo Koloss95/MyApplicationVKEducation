@@ -11,11 +11,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 
 @Composable
 fun AppDetailsToolbar(
     onBackClick: () -> Unit,
     onShareClick: () -> Unit,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
+    favoriteEnabled: Boolean,
     shareEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -31,12 +36,32 @@ fun AppDetailsToolbar(
             )
         }
 
-        IconButton(onClick = onShareClick, enabled = shareEnabled) {
-            Icon(
-                imageVector = Icons.Default.Share,
-                contentDescription = "Поделиться",
-                tint = MaterialTheme.colorScheme.primary
-            )
+        Row {
+            IconButton(
+                onClick = onFavoriteClick,
+                enabled = favoriteEnabled
+            ) {
+                Icon(
+                    imageVector = if (isFavorite) {
+                        Icons.Default.Favorite
+                    } else {
+                        Icons.Default.FavoriteBorder
+                    },
+                    contentDescription = if (isFavorite) {
+                        "Убрать из понравившихся"
+                    } else {
+                        "Добавить в понравившиеся"
+                    }
+                )
+            }
+
+            IconButton(onClick = onShareClick, enabled = shareEnabled) {
+                Icon(
+                    imageVector = Icons.Default.Share,
+                    contentDescription = "Поделиться",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }
