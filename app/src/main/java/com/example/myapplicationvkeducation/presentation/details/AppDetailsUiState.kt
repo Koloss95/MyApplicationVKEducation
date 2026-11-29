@@ -11,9 +11,7 @@ data class AppDetailsUiState(
     val isRecommendationsLoading: Boolean = false,
     val recommendationsError: String? = null,
     val installState: InstallState = InstallState.NotInstalled,
-    val isFavorite: Boolean = false,
-    val isFavoriteLoading: Boolean = true,
-    val favoriteErrorMessage: String? = null,
-    val isFavoriteSaving: Boolean = false,
-    val favoriteSaveErrorMessage: String? = null
+    val isInWishlist: Boolean = false,
+    val isWishlistSaving: Boolean = false,
+    val wishlistSaveErrorMessage: String? = null
 )

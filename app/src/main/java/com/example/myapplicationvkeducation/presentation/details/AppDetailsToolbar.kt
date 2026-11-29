@@ -18,9 +18,9 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 fun AppDetailsToolbar(
     onBackClick: () -> Unit,
     onShareClick: () -> Unit,
-    isFavorite: Boolean,
-    onFavoriteClick: () -> Unit,
-    favoriteEnabled: Boolean,
+    isInWishlist: Boolean,
+    onWishlistClick: () -> Unit,
+    wishlistEnabled: Boolean,
     shareEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -38,16 +38,16 @@ fun AppDetailsToolbar(
 
         Row {
             IconButton(
-                onClick = onFavoriteClick,
-                enabled = favoriteEnabled
+                onClick = onWishlistClick,
+                enabled = wishlistEnabled
             ) {
                 Icon(
-                    imageVector = if (isFavorite) {
+                    imageVector = if (isInWishlist) {
                         Icons.Default.Favorite
                     } else {
                         Icons.Default.FavoriteBorder
                     },
-                    contentDescription = if (isFavorite) {
+                    contentDescription = if (isInWishlist) {
                         "Убрать из понравившихся"
                     } else {
                         "Добавить в понравившиеся"

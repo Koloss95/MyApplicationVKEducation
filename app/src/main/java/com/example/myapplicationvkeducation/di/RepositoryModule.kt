@@ -7,8 +7,8 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
-import com.example.myapplicationvkeducation.data.repository.FavoritesRepositoryImpl
-import com.example.myapplicationvkeducation.domain.repository.FavoritesRepository
+import com.example.myapplicationvkeducation.data.repository.AppDetailsRepositoryImpl
+import com.example.myapplicationvkeducation.domain.repository.AppDetailsRepository
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -20,7 +20,7 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindFavoritesRepository(
-        implementation: FavoritesRepositoryImpl
-    ): FavoritesRepository
+    abstract fun bindAppDetailsRepository(
+        implementation: AppDetailsRepositoryImpl
+    ): AppDetailsRepository
 }

@@ -9,5 +9,6 @@ data class AppInfo(
     val developer: String? = null,
     val ageRating: Int? = null,
     val sizeMb: Double? = null,
-    val screenshotUrls: List<String> = emptyList()
+    val screenshotUrls: List<String> = emptyList(),
+    val isInWishlist: Boolean = false
 )

@@ -3,7 +3,8 @@ package com.example.myapplicationvkeducation.di
 import android.content.Context
 import androidx.room.Room
 import com.example.myapplicationvkeducation.data.local.AppDatabase
-import com.example.myapplicationvkeducation.data.local.AppFavoriteDao
+import com.example.myapplicationvkeducation.data.local.AppDetailsDao
+import com.example.myapplicationvkeducation.data.local.MIGRATION_1_2
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -24,13 +25,13 @@ object DatabaseModule {
             context,
             AppDatabase::class.java,
             "apps.db"
-        ).build()
+        ).addMigrations(MIGRATION_1_2).build()
     }
 
     @Provides
-    fun provideAppFavoriteDao(
+    fun provideAppDetailsDao(
         database: AppDatabase
-    ): AppFavoriteDao {
-        return database.appFavoriteDao()
+    ): AppDetailsDao {
+        return database.appDetailsDao()
     }
 }

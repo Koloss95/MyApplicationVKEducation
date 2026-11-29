@@ -47,14 +47,12 @@ fun AppDetailsScreen(
         topBar = {
             AppDetailsToolbar(
                 onBackClick = onBackClick,
-                isFavorite = uiState.isFavorite,
-                onFavoriteClick = viewModel::onFavoriteClick,
-                favoriteEnabled = app != null &&
+                isInWishlist = uiState.isInWishlist,
+                onWishlistClick = viewModel::toggleWishlist,
+                wishlistEnabled = app != null &&
                         !uiState.isLoading &&
                         errorMessage == null &&
-                        !uiState.isFavoriteLoading &&
-                        !uiState.isFavoriteSaving &&
-                        uiState.favoriteErrorMessage == null,
+                        !uiState.isWishlistSaving,
                 onShareClick = {
                     app?.let { selectedApp ->
                         val shareIntent = Intent(Intent.ACTION_SEND).apply {
@@ -93,11 +91,7 @@ fun AppDetailsScreen(
                 else -> {
                     AppDetailsHeader(app = app)
 
-                    uiState.favoriteErrorMessage?.let { message ->
-                        Text(text = message)
-                    }
-
-                    uiState.favoriteSaveErrorMessage?.let { message ->
+                    uiState.wishlistSaveErrorMessage?.let { message ->
                         Text(text = message)
                     }
 

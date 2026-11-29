@@ -17,30 +17,43 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import com.example.myapplicationvkeducation.domain.usecase.GetSimilarAppsUseCase
-import com.example.myapplicationvkeducation.domain.repository.FavoritesRepository
+import com.example.myapplicationvkeducation.domain.repository.AppDetailsRepository
+import com.example.myapplicationvkeducation.domain.repository.AppDetailsNotFoundException
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.first
 
 @HiltViewModel
-class AppDetailsViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+class AppDetailsViewModel internal constructor(
+    private val appId: String,
     private val repository: AppsRepository,
     private val getSimilarAppsUseCase: GetSimilarAppsUseCase,
-    private val favoritesRepository: FavoritesRepository
+    private val appDetailsRepository: AppDetailsRepository
 ) : ViewModel() {
-    private val appId = savedStateHandle.toRoute<AppDetailsDestination>().appId
+    // Hilt получает id из навигации; обычные JVM-тесты передают id напрямую.
+    @Inject
+    constructor(
+        savedStateHandle: SavedStateHandle,
+        repository: AppsRepository,
+        getSimilarAppsUseCase: GetSimilarAppsUseCase,
+        appDetailsRepository: AppDetailsRepository
+    ) : this(
+        savedStateHandle.toRoute<AppDetailsDestination>().appId,
+        repository,
+        getSimilarAppsUseCase,
+        appDetailsRepository
+    )
+
     private val _uiState = MutableStateFlow(AppDetailsUiState(isLoading = true))
     val uiState: StateFlow<AppDetailsUiState> = _uiState.asStateFlow()
 
     private var loadJob: Job? = null
     private var recommendationsJob: Job? = null
+    private var observeDetailsJob: Job? = null
 
     private var installJob: Job? = null
 
     init {
-        observeFavorite()
         retry()
     }
 
@@ -95,29 +108,24 @@ class AppDetailsViewModel @Inject constructor(
         if (loadJob?.isActive == true) return
 
         recommendationsJob?.cancel()
+        _uiState.update {
+            it.copy(isLoading = true, errorMessage = null)
+        }
+        if (observeDetailsJob?.isActive != true) {
+            observeAppDetails()
+        }
 
         loadJob = viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isLoading = true,
-                    errorMessage = null
-                )
-            }
-
             try {
-                val app = repository.getAppById(appId)
-
-                _uiState.update {
-                    it.copy(
-                        app = app,
-                        isLoading = false,
-                        errorMessage = null
-                    )
-                }
-
-                if (app != null) retryRecommendations()
+                // Успешные данные попадут в uiState только через подписку на Room.
+                appDetailsRepository.refreshAppDetails(appId)
+                retryRecommendations()
             } catch (exception: CancellationException) {
                 throw exception
+            } catch (_: AppDetailsNotFoundException) {
+                _uiState.update {
+                    it.copy(isLoading = false, errorMessage = "Приложение не найдено")
+                }
             } catch (_: Exception) {
                 _uiState.update {
                     it.copy(
@@ -160,73 +168,64 @@ class AppDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun observeFavorite() {
-        favoritesRepository.observeFavorite(appId)
-            .onEach { isFavorite ->
+    private fun observeAppDetails() {
+        observeDetailsJob = appDetailsRepository.observeAppDetails(appId)
+            .onEach { app ->
+                val isFirstContent = _uiState.value.app == null
                 _uiState.update {
                     it.copy(
-                        isFavorite = isFavorite,
-                        isFavoriteLoading = false,
-                        favoriteErrorMessage = null
+                        app = app,
+                        isInWishlist = app.isInWishlist,
+                        isLoading = false,
+                        errorMessage = null
                     )
                 }
+                if (isFirstContent) retryRecommendations()
             }
             .catch {
                 _uiState.update {
                     it.copy(
-                        isFavoriteLoading = false,
-                        favoriteErrorMessage = "Не удалось загрузить отметку «Понравилось»."
+                        isLoading = false,
+                        errorMessage = "Не удалось прочитать данные приложения. Попробуйте ещё раз."
                     )
                 }
             }
             .launchIn(viewModelScope)
     }
 
-    fun onFavoriteClick() {
+    fun toggleWishlist() {
         val state = _uiState.value
 
         if (
             state.app == null ||
             state.isLoading ||
             state.errorMessage != null ||
-            state.isFavoriteLoading ||
-            state.isFavoriteSaving ||
-            state.favoriteErrorMessage != null
+            state.isWishlistSaving
         ) {
             return
         }
 
-        val newValue = !state.isFavorite
-
         _uiState.update {
             it.copy(
-                isFavoriteSaving = true,
-                favoriteSaveErrorMessage = null
+                isWishlistSaving = true,
+                wishlistSaveErrorMessage = null
             )
         }
 
         viewModelScope.launch {
             try {
-                favoritesRepository.setFavorite(
-                    appId = appId,
-                    isFavorite = newValue
-                )
-
-                uiState.first {
-                    it.isFavorite == newValue ||
-                            it.favoriteErrorMessage != null
-                }
+                appDetailsRepository.toggleWishlist(appId)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
                 _uiState.update {
                     it.copy(
-                        favoriteSaveErrorMessage = "Не удалось сохранить отметку. Попробуйте ещё раз."
+                        wishlistSaveErrorMessage = "Не удалось сохранить отметку. Попробуйте ещё раз."
                     )
                 }
             } finally {
                 _uiState.update {
-                    it.copy(isFavoriteSaving = false)
+                    it.copy(isWishlistSaving = false)
                 }
             }
         }
